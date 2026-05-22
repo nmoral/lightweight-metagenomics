@@ -97,3 +97,26 @@ In parallel, a `uint8_t` bitfield is introduced to encode the object state and e
 ### Decision : 
 - A `uint8_t` is used to carry the error index. The value `KMER_SIZE` serves as the validity sentinel for the Kmer.
 - A `uint8_t` bitfield encodes the Kmer state, allowing both state tracking and error cause identification.
+
+
+## 13/04/2026 : 
+- While working on understanding HPC, it becomes interesting to note that a k-mer may be absent from an index, but its RC could be present. With the goal of preserving RAM usage, one can imagine using the RC of a k-mer that does not match the index, to check whether its RC is present. However, if a k-mer already matches, the RC should not be used to avoid a double match that would give too much weight to that k-mer.
+
+RC of a k-mer — binary computation
+Given a k-mer encoded as uint64_t with A=00, C=01, G=10, T=11 :
+Step 1 — Complement
+Apply bitwise NOT on each 2-bit pair.
+A (00) ↔ T (11), C (01) ↔ G (10).
+Concretely : bitwise NOT on the full uint64_t, then mask to keep only the 2*KMER_SIZE significant bits.
+Step 2 — Reverse
+Reorder the k 2-bit pairs from last to first using shifts (<<, >>) and OR (|).
+Properties
+
+Pure function on uint64_t — no allocation, no memory cost
+Computable on-the-fly at query time
+Only applied when a k-mer produces zero match in the index
+
+Usage rule
+
+No match → compute RC and query the index once more
+Partial or full match → RC is not queried (prevents double contribution to the vote score)

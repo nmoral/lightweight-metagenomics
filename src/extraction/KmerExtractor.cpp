@@ -9,7 +9,7 @@ KmerExtractor::KmerExtractor() {}
 
 std::optional<Kmer> KmerExtractor::extract(Read& read, int& at) 
 {
-    Kmer k = read.window(at, KMER_SIZE);
+    Kmer k = read.window(KMER_SIZE);
     ++at;
 
      if (k.valid() ) {
@@ -17,7 +17,7 @@ std::optional<Kmer> KmerExtractor::extract(Read& read, int& at)
     }
 
     if (CURRENT_MODE == ExtractionMode::STRICT) {
-        at = read.size();
+        at = read.at();
     }
 
     if (read.done()) {

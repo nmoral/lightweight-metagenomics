@@ -4,11 +4,13 @@
 #include "Read.h"
 #include "Kmer.h"
 #include "exception/exceptions.h"
+#include "normalizer/HpcNormalizer.h"
 
 Read::Read(const std::string& read, KmerExtractor& extractor): 
-    read_(read), 
-    extractor_(&extractor) {
+    extractor_(&extractor) 
+{
     size_ = read.size() - KMER_SIZE + 1;
+    normalizer_ = HpcNormalizer(read);
 }
 
 
@@ -16,16 +18,16 @@ std::optional<Kmer> Read::next() {
     return extractor_->extract((*this), index_);
 }
 
-int Read::size() const {
-    return size_;
+int Read::at() const {
+    return normalizer_.at();
 }
 
 bool Read::done() const {
-    return index_ >= size_;
+    return normalizer_.done();
 }
 
-Kmer Read::window(int at, int size) const 
+Kmer Read::window(int size) 
 {
-    return Kmer(read_.substr(at, size));
+    return Kmer(normalizer_.extract(size));
 }
 

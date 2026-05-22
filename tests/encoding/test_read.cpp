@@ -16,14 +16,13 @@ TEMPLATE_TEST_CASE("Extraction valid read", "[extractor]",
         auto extractor = std::make_unique<TestType>();
         Read r("ATCG", *extractor);
 
-        REQUIRE(r.size() == 3);
-
         Kmer k("AT");
         auto k1 = r.next();
         REQUIRE_THROWS_AS(k1 == k, ValidateException);
         REQUIRE(k.valid());
         REQUIRE(k1->valid());
         REQUIRE(k1 == k);
+        REQUIRE(r.at() == 2);
         k = Kmer("TC");
         k1 = r.next();
         REQUIRE(k.valid());
@@ -39,8 +38,6 @@ TEMPLATE_TEST_CASE("Extraction valid read", "[extractor]",
         auto extractor = std::make_unique<TestType>();
         Read r("ATXG", *extractor);
 
-        REQUIRE(r.size() == 3);
-
         Kmer k("AT");
         auto k1 = r.next();
         REQUIRE_THROWS_AS(k1 == k, ValidateException);
@@ -54,8 +51,6 @@ TEMPLATE_TEST_CASE("Extraction valid read", "[extractor]",
     SECTION("ENCODING INCORRECT READ") {
         auto extractor = std::make_unique<TestType>();
         Read r("ATXGC", *extractor);
-
-        REQUIRE(r.size() == 4);
 
         Kmer k("AT");
         auto k1 = r.next();
