@@ -6,7 +6,6 @@
 #include "extraction/ExtractorFactory.h"
 
 // --- Générateur de reads synthétiques ---
-
 static std::string generate_read(int length, float error_rate = 0.0) {
     const std::string nucleotides = "ACGT";
 
