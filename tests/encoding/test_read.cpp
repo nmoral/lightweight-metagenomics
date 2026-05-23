@@ -6,12 +6,11 @@
 #include "exception/exceptions.h"
 #include "extraction/ExtractorFactory.h"
 #include "extraction/KmerExtractor.h"
-#include "extraction/SkipKmerExtractor.h"
 
 
 
 TEMPLATE_TEST_CASE("Extraction valid read", "[extractor]",
-                    KmerExtractor, SkipKmerExtractor) {
+                    KmerExtractor) {
     SECTION("ENCODING CORRECT READ") {
         auto extractor = std::make_unique<TestType>();
         Read r("ATCG", *extractor);

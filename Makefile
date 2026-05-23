@@ -1,13 +1,9 @@
-EXTRACTION_MODE ?= 1
-EXTRACTION_TYPE ?= 0
 THROW_EXCEPTION ?= 1
 KMER_SIZE ?=2
 
 CXX      = g++
 CXXFLAGS = -Wall -Wextra -std=c++17 -Isrc -Itests \
            -DKMER_SIZE=$(KMER_SIZE) \
-           -DEXTRACTION_MODE=$(EXTRACTION_MODE) \
-           -DEXTRACTION_TYPE=$(EXTRACTION_TYPE) \
 		   -DTHROW_EXCEPTION=$(THROW_EXCEPTION)
 
 CATCH    = -lCatch2Main -lCatch2
@@ -18,8 +14,8 @@ BENCHMARK_FLAGS = -L/usr/lib/x86_64-linux-gnu -lbenchmark -lbenchmark_main -lpth
 BENCHMARK_RESULT_DIR ?= $(shell date +%Y-%m-%d_%H-%M)
 
 
-BENCHMARK_OUTPUT = benchmarks/results/$(BENCHMARK_RESULT_DIR)/mode$(EXTRACTION_MODE)_type$(EXTRACTION_TYPE)_k$(KMER_SIZE)
-MEMORY_OUTPUT = benchmarks/results/$(BENCHMARK_RESULT_DIR)/memory_mode$(EXTRACTION_MODE)_type$(EXTRACTION_TYPE)_k$(KMER_SIZE)
+BENCHMARK_OUTPUT = benchmarks/results/$(BENCHMARK_RESULT_DIR)/time_k$(KMER_SIZE)
+MEMORY_OUTPUT = benchmarks/results/$(BENCHMARK_RESULT_DIR)/memory_k$(KMER_SIZE)
 
 # Sources communes (sans aucun main)
 COMMON_SRCS = $(filter-out src/mains/%, $(wildcard src/**/*.cpp))

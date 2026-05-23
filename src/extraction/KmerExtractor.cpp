@@ -16,10 +16,6 @@ std::optional<Kmer> KmerExtractor::extract(Read& read, int& at)
         return k;
     }
 
-    if (CURRENT_MODE == ExtractionMode::STRICT) {
-        at = read.at();
-    }
-
     if (read.done()) {
         return std::nullopt;
     }

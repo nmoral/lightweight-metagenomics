@@ -5,12 +5,11 @@ Reads all JSON benchmark results and massif memory files from a directory
 and generates a unified comparison report.
 
 Usage:
-    python benchmark_report.py benchmarks/results/2026-04-08
+    python benchmark_report.py benchmarks/results/v2.0
 """
 
 import json
 import sys
-import re
 import argparse
 from pathlib import Path
 
@@ -33,8 +32,7 @@ def load_time_results(directory: Path) -> pd.DataFrame:
         with open(filepath) as f:
             data = json.load(f)
 
-        name = filepath.stem
-        config = "_".join(name.split("_"))
+        config = filepath.stem
 
         for benchmark in data.get("benchmarks", []):
             results.append({
@@ -54,7 +52,7 @@ def parse_massif(filepath: Path) -> tuple[str, list[dict]]:
     Parse a .massif file and return (config_name, list of snapshots).
     Each snapshot: {"snapshot": int, "time": int, "mem_bytes": int}
     """
-    config = filepath.stem  # memory_mode1_type0_k31
+    config = filepath.stem
 
     snapshots = []
     current = {}
@@ -228,7 +226,7 @@ def generate_report(directory: Path) -> None:
 
     directory.mkdir(parents=True, exist_ok=True)
 
-    json_files = ", ".join(f.name for f in sorted(directory.glob("*.json")))
+    json_files   = ", ".join(f.name for f in sorted(directory.glob("*.json")))
     massif_files = ", ".join(f.name for f in sorted(directory.glob("*.massif")))
 
     if not df.empty:
@@ -287,7 +285,7 @@ def generate_report(directory: Path) -> None:
     <h1>Benchmark report</h1>
 
     <div class="meta">
-        <strong>Date :</strong> {directory.name}<br>
+        <strong>Version :</strong> {directory.name}<br>
         <strong>Time files :</strong> <span class="files">{json_files or "none"}</span><br>
         <strong>Memory files :</strong> <span class="files">{massif_files or "none"}</span>
     </div>

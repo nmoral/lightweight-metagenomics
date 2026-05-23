@@ -120,3 +120,17 @@ Usage rule
 
 No match → compute RC and query the index once more
 Partial or full match → RC is not queried (prevents double contribution to the vote score)
+
+## 23/05/2026
+
+HPC implementation yielded approximately 20% time improvement over a naive approach on a synthetic read with a 5% homopolymer rate.
+
+This result raises an important question:
+
+- If HPC is considered a standard preprocessing step, it falls outside the T2 thesis scope — it simply contributes to making standard tools accessible in resource-constrained settings.
+
+- If HPC is not considered standard, and is required for accessibility in resource-constrained settings, this would imply accepting a reduction in processing quality compared to what is available in well-resourced environments.
+
+The academic positioning of HPC therefore needs to be investigated.
+
+Tests on these same reads show that the extraction mode and skip type are irrelevant for Nanopore reads, as they assume a base can fall outside the standard nucleotide alphabet. Nanopore errors are however duplications rather than exotic nucleotides.
