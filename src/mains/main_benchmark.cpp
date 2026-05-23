@@ -6,22 +6,19 @@
 #include "extraction/ExtractorFactory.h"
 
 // --- Générateur de reads synthétiques ---
-
 static std::string generate_read(int length, float error_rate = 0.0) {
     const std::string nucleotides = "ACGT";
-    const std::string errors      = "XNZ";
 
     std::mt19937 gen(42);  // seed fixe — résultats reproductibles
     std::uniform_real_distribution<float> dist(0.0, 1.0);
     std::uniform_int_distribution<int>    nuc(0, 3);
-    std::uniform_int_distribution<int>    err(0, 2);
 
     std::string read;
     read.reserve(length);
 
     for (int i = 0; i < length; i++) {
-        if (dist(gen) < error_rate) {
-            read += errors[err(gen)];
+        if (dist(gen) < error_rate && !read.empty()) {
+            read += read.back();
         } else {
             read += nucleotides[nuc(gen)];
         }
