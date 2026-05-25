@@ -2,7 +2,7 @@
 #pragma once
 #include <optional>
 
-class Read;
+class Sequence;
 class Kmer;
 
 
@@ -10,5 +10,5 @@ class KmerExtractor {
     public: 
         explicit KmerExtractor();
 
-        virtual std::optional<Kmer> extract(Read& read, int& at);
+        virtual std::optional<Kmer> extract(Sequence& read, int& at);
 };

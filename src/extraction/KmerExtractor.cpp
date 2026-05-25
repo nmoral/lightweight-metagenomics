@@ -2,12 +2,12 @@
 
 #include <optional>
 #include "KmerExtractor.h"
-#include "encoding/Read.h"
+#include "encoding/Sequence.h"
 #include "encoding/Kmer.h"
 
 KmerExtractor::KmerExtractor() {}
 
-std::optional<Kmer> KmerExtractor::extract(Read& read, int& at) 
+std::optional<Kmer> KmerExtractor::extract(Sequence& read, int& at) 
 {
     Kmer k = read.window(KMER_SIZE);
     ++at;

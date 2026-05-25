@@ -6,9 +6,9 @@
 #include "extraction/KmerExtractor.h"
 #include "normalizer/HpcNormalizer.h"
 
-class Read {
+class Sequence {
     public:
-        explicit Read(const std::string& read, KmerExtractor& extractor);
+        explicit Sequence(const std::string& read, KmerExtractor& extractor);
         std::optional<Kmer> next();
         int at() const;
         bool done() const;
