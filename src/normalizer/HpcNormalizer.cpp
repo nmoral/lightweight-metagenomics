@@ -1,6 +1,7 @@
 
 #include <iostream>
 #include "HpcNormalizer.h"
+#include "input/InMemorySource.h"
 
 HpcNormalizer::HpcNormalizer(const std::string& read):
     read_(read),
@@ -8,6 +9,10 @@ HpcNormalizer::HpcNormalizer(const std::string& read):
 {
 }
 
+
+HpcNormalizer::HpcNormalizer(const InMemorySource& source):
+    source_(source)
+    {}
 
 HpcNormalizer::HpcNormalizer()
 {
@@ -44,4 +49,25 @@ bool HpcNormalizer::done() const {
 int HpcNormalizer::at() const 
 {
     return pos_;
+}
+
+std::optional<char> HpcNormalizer::next()
+{
+    auto base = source_.next();
+    if (!base) {
+        return std::nullopt;
+    }
+
+    if (base == prev_) {
+        return next();
+    }
+
+    prev_ = base;
+
+    return base;
+}
+
+HpcNormalizer HpcNormalizer::begin()
+{
+    return HpcNormalizer(source_.begin());
 }
