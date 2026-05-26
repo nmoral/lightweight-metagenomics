@@ -9,7 +9,6 @@ class HpcNormalizer {
     public:
         explicit HpcNormalizer(const std::string& read);
         explicit HpcNormalizer(const InMemorySource& source);
-        explicit HpcNormalizer();
         std::string extract(const int size);
         bool done() const;
         int at() const;

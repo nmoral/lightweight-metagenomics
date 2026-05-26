@@ -6,8 +6,6 @@ InMemorySource::InMemorySource(const std::string& content):
 content_(content)
 {}
 
-InMemorySource::InMemorySource() {}
-
 std::optional<char> InMemorySource::next()
 {
     if (index_ >= content_.size()) {

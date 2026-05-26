@@ -3,6 +3,6 @@
 #include "KmerExtractor.h"
 
 
-std::unique_ptr<KmerExtractor> createExtractor() {
-    return std::make_unique<KmerExtractor>();
+std::unique_ptr<KmerExtractor<Sequence>> createExtractor(Sequence& seq) {
+    return std::make_unique<KmerExtractor<Sequence>>(seq);
 }

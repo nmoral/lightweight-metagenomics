@@ -7,7 +7,6 @@
 class InMemorySource {
     public: 
         explicit InMemorySource(const std::string& content);
-        explicit InMemorySource();
 
         std::optional<char> next();
         InMemorySource begin();
