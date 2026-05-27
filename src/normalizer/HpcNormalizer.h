@@ -3,18 +3,16 @@
 #include <iostream>
 #include <optional>
 
+#include "input/InMemorySource.h"
+
 class HpcNormalizer {
     public:
-        explicit HpcNormalizer(const std::string& read);
-        explicit HpcNormalizer();
-        std::string extract(const int size);
+        explicit HpcNormalizer(const InMemorySource& source);
         bool done() const;
-        int at() const;
+        std::optional<char> next();
+        HpcNormalizer begin();
 
     private:
-        std::string read_;
-        int read_size_;
-        int pos_ = 0;
         std::optional<char> prev_;
-        std::string kmer_ = "";
+        InMemorySource source_;
 };

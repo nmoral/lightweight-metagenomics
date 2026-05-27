@@ -1,7 +1,7 @@
 // src/mains/main_memory.cpp
 #include <string>
 #include <random>
-#include "encoding/Read.h"
+#include "encoding/Sequence.h"
 #include "extraction/ExtractorFactory.h"
 
 static std::string generate_read(int length, float error_rate = 0.0) {
@@ -31,15 +31,10 @@ int main() {
     const std::string PERFECT_READ  = generate_read(1000, 0.0);
     const std::string NANOPORE_READ = generate_read(1000, 0.05);
 
-    auto extractor = createExtractor();
+    Sequence s = Sequence(InMemorySource(NANOPORE_READ));
+    auto extractor = createExtractor(s);
 
-    #if EXTRACTION_MODE == 0
-        Read r(PERFECT_READ, *extractor);
-    #else
-        Read r(NANOPORE_READ, *extractor);
-    #endif
-
-    while (!r.done()) r.next();
+        while (!extractor->done()) extractor->extract();
 
     return 0;
 }

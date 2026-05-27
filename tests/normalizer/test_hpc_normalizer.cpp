@@ -3,20 +3,32 @@
 
 #include "exception/exceptions.h"
 #include "normalizer/HpcNormalizer.h"
+#include "input/InMemorySource.h"
 
+TEST_CASE("Normalizer", "[Normalizer]") {
+    SECTION("Normalizing source") {
+        HpcNormalizer h(InMemorySource("TTCG"));
 
-TEST_CASE("Read normalizer", "[Read][Normalizer]") {
-    SECTION("Normalizing read") {
-        HpcNormalizer h("AATCG");
+        REQUIRE(h.next() == 'T');
+        REQUIRE(h.next() == 'C');
+        REQUIRE(h.next() == 'G');
+        REQUIRE_FALSE(h.next());
 
+        auto base = h.begin().next();
+        
+        REQUIRE(base == 'T');
+        REQUIRE(h.begin().next() == base);
+    }
+    SECTION("Normalizing empty source") {
+        HpcNormalizer h(InMemorySource(""));
 
-        REQUIRE(h.extract(2) == "AT");
-        REQUIRE(h.at() == 3);
-        REQUIRE(h.extract(2) == "TC");
-        REQUIRE(h.extract(2) == "CG");
-        REQUIRE(h.extract(2) == "G");
-        REQUIRE(h.extract(2) == "G");
-        REQUIRE(h.at() == 5);
-        REQUIRE(h.done());
+        REQUIRE_FALSE(h.next());
+    }
+    SECTION("Normalizing string with homopolymere at end") {
+        HpcNormalizer h(InMemorySource("TT"));
+
+        REQUIRE(h.next() == 'T');
+        REQUIRE_FALSE(h.next());
+
     }
 }

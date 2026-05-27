@@ -1,47 +1,34 @@
 
 #include <iostream>
 #include "HpcNormalizer.h"
+#include "input/InMemorySource.h"
 
-HpcNormalizer::HpcNormalizer(const std::string& read):
-    read_(read),
-    read_size_((int) read.size())
+HpcNormalizer::HpcNormalizer(const InMemorySource& source):
+    source_(source)
+    {}
+
+std::optional<char> HpcNormalizer::next()
 {
-}
-
-
-HpcNormalizer::HpcNormalizer()
-{
-}
-
-std::string HpcNormalizer::extract(const int size)
-{
-    if (done()) {
-        return kmer_;
+    auto base = source_.next();
+    if (!base) {
+        return std::nullopt;
     }
-    
-    while (kmer_.size() < (size_t) size && !done()) {
-        char val = read_[pos_];
-        if (val == prev_) {
-            ++pos_;
-            continue;
-        }
-        kmer_ += val;
-        if (val != prev_) {
-            prev_ = val;
-        }
-        ++pos_;
+
+    if (base == prev_) {
+        return next();
     }
-    std::string local = kmer_;
-    kmer_ = kmer_.substr(1, size - 1);
-    
-    return local;
+
+    prev_ = base;
+
+    return base;
 }
 
-bool HpcNormalizer::done() const {
-    return pos_ == read_size_;
-}
-
-int HpcNormalizer::at() const 
+HpcNormalizer HpcNormalizer::begin()
 {
-    return pos_;
+    return HpcNormalizer(source_.begin());
+}
+
+bool HpcNormalizer::done() const
+{
+    return source_.done();
 }

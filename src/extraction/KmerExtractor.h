@@ -1,14 +1,23 @@
 
 #pragma once
+#include <iostream>
 #include <optional>
 
-class Read;
+class Sequence;
 class Kmer;
 
 
+template <typename SequenceT>
 class KmerExtractor {
     public: 
-        explicit KmerExtractor();
+        explicit KmerExtractor(SequenceT& sequence);
 
-        virtual std::optional<Kmer> extract(Read& read, int& at);
+        std::optional<Kmer> extract();
+        bool done() const;
+    
+    private:
+        typename SequenceT::cursor_type cursor_;
+        std::string window_;
 };
+
+#include "KmerExtractor.tpp"

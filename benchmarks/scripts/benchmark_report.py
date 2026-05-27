@@ -18,10 +18,25 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
 
+# Cles standard d'une entree benchmark Google Benchmark.
+# Tout ce qui n'est PAS la-dedans est un UserCounter (state.counters[...]).
+_GBENCH_STANDARD_KEYS = {
+    "name", "family_index", "per_family_instance_index", "run_name",
+    "run_type", "repetitions", "repetition_index", "threads",
+    "iterations", "real_time", "cpu_time", "time_unit",
+    "aggregate_name", "aggregate_unit", "label",
+    "error_occurred", "error_message",
+}
+
+
 # --- Loaders ---
 
 def load_time_results(directory: Path) -> pd.DataFrame:
-    """Load all JSON benchmark results from a directory."""
+    """Load all JSON benchmark results from a directory.
+
+    Les UserCounters (toute cle non standard d'un benchmark) sont charges
+    automatiquement comme colonnes supplementaires.
+    """
     results = []
 
     json_files = sorted(directory.glob("*.json"))
@@ -35,14 +50,19 @@ def load_time_results(directory: Path) -> pd.DataFrame:
         config = filepath.stem
 
         for benchmark in data.get("benchmarks", []):
-            results.append({
+            row = {
                 "config":     config,
                 "benchmark":  benchmark["name"],
                 "time_ns":    benchmark["real_time"],
                 "cpu_ns":     benchmark["cpu_time"],
                 "iterations": benchmark["iterations"],
                 "file":       filepath.name,
-            })
+            }
+            # UserCounters : toute cle non standard de l'entree.
+            for key, value in benchmark.items():
+                if key not in _GBENCH_STANDARD_KEYS:
+                    row[key] = value
+            results.append(row)
 
     return pd.DataFrame(results)
 
@@ -171,20 +191,32 @@ def time_section(df: pd.DataFrame) -> str:
     )
     pivot_html = pivot.round(0).astype(int).to_html(classes="table", border=0)
 
+    # Colonnes de metadonnees : tout le reste est un UserCounter a afficher.
+    meta_cols = {"config", "benchmark", "time_ns", "cpu_ns", "iterations", "file"}
+    counter_cols = [c for c in df.columns if c not in meta_cols]
+
     summary = (
-        df.groupby(["benchmark", "config"])["time_ns"]
+        df.groupby(["benchmark", "config"])[["time_ns"] + counter_cols]
         .mean()
         .reset_index()
         .rename(columns={"time_ns": "mean_time_ns"})
     )
+
     summary["mean_time_ns"] = summary["mean_time_ns"].round(0).astype(int)
+    # Counters : entier si toutes les valeurs sont entieres, sinon 2 decimales.
+    for col in counter_cols:
+        s = summary[col]
+        if (s == s.round()).all():
+            summary[col] = s.round().astype(int)
+        else:
+            summary[col] = s.round(2)
 
     return f"""
     <h2>Time results (mean in ns)</h2>
     {pivot_html}
     <h2>Time comparison chart</h2>
     <img src="comparison_time.png" alt="Time benchmark comparison chart">
-    <h2>Raw time data</h2>
+    <h2>Detailed results (time + counters)</h2>
     {summary.to_html(classes="table", border=0, index=False)}
     """
 
