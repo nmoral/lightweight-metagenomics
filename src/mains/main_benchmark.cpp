@@ -2,8 +2,9 @@
 #include <benchmark/benchmark.h>
 #include <string>
 #include <random>
-#include "encoding/Read.h"
+#include "encoding/Sequence.h"
 #include "extraction/ExtractorFactory.h"
+#include "input/InMemorySource.h"
 
 // --- Générateur de reads synthétiques ---
 static std::string generate_read(int length, float error_rate = 0.0) {
@@ -34,18 +35,30 @@ static const std::string NANOPORE_READ = generate_read(1000, 0.05);  // 5% erreu
 // --- Benchmarks ---
 
 static void BM_Perfect_Read(benchmark::State& state) {
-    auto extractor = createExtractor();
+    Sequence s = Sequence(InMemorySource(PERFECT_READ));
     for (auto _ : state) {
-        Read r(PERFECT_READ, *extractor);
-        while (!r.done()) r.next();
+        auto extractor = createExtractor(s);
+        int count = 0;
+        while (!extractor->done()) {
+            extractor->extract();
+            ++count;
+        }
+        state.counters["raw_len"]  = PERFECT_READ.size();
+        state.counters["kmers"]  = count;
     }
 }
 
 static void BM_Nanopore_Read(benchmark::State& state) {
-    auto extractor = createExtractor();
+    Sequence s = Sequence(InMemorySource(NANOPORE_READ));
     for (auto _ : state) {
-        Read r(NANOPORE_READ, *extractor);
-        while (!r.done()) r.next();
+        auto extractor = createExtractor(s);
+        int count = 0;
+        while (!extractor->done()) {
+            extractor->extract();
+            ++count;
+        }
+        state.counters["raw_len"]  = NANOPORE_READ.size();
+        state.counters["kmers"]  = count;
     }
 }
 

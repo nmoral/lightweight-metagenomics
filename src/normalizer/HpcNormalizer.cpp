@@ -27,3 +27,8 @@ HpcNormalizer HpcNormalizer::begin()
 {
     return HpcNormalizer(source_.begin());
 }
+
+bool HpcNormalizer::done() const
+{
+    return source_.done();
+}

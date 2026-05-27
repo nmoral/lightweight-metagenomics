@@ -31,11 +31,10 @@ int main() {
     const std::string PERFECT_READ  = generate_read(1000, 0.0);
     const std::string NANOPORE_READ = generate_read(1000, 0.05);
 
-    auto extractor = createExtractor();
+    Sequence s = Sequence(InMemorySource(NANOPORE_READ));
+    auto extractor = createExtractor(s);
 
-    Sequence r(NANOPORE_READ, *extractor);
-
-    while (!r.done()) r.next();
+        while (!extractor->done()) extractor->extract();
 
     return 0;
 }

@@ -12,7 +12,8 @@ class KmerExtractor {
     public: 
         explicit KmerExtractor(SequenceT& sequence);
 
-        virtual std::optional<Kmer> extract();
+        std::optional<Kmer> extract();
+        bool done() const;
     
     private:
         typename SequenceT::cursor_type cursor_;

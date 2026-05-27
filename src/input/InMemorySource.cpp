@@ -8,7 +8,7 @@ content_(content)
 
 std::optional<char> InMemorySource::next()
 {
-    if (index_ >= content_.size()) {
+    if (done()) {
         return std::nullopt;
     }
 
@@ -20,4 +20,10 @@ std::optional<char> InMemorySource::next()
 
 InMemorySource InMemorySource::begin() {
     return InMemorySource(content_);
+}
+
+
+bool InMemorySource::done() const
+{
+    return index_ >= content_.size();
 }

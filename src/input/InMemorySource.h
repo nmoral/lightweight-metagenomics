@@ -10,6 +10,7 @@ class InMemorySource {
 
         std::optional<char> next();
         InMemorySource begin();
+        bool done() const;
 
     private:
         std::string content_;
